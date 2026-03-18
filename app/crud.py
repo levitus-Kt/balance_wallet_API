@@ -57,3 +57,16 @@ async def update_balance(
     await db.commit()
     await db.refresh(wallet)
     return wallet
+
+
+async def create_wallet(db: AsyncSession, balance: Decimal = 0.00) -> Wallet:
+    """Создать новый кошелек"""
+    try:
+        wallet = Wallet(balance=balance)
+        db.add(wallet)
+        await db.commit()
+        await db.refresh(wallet)
+        return wallet
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))

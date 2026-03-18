@@ -68,3 +68,18 @@ class WalletOperationResponse(BaseModel):
                 "balance": 1500.00,
             }
         }
+
+
+class WalletCreateRequest(BaseModel):
+    """Схема запроса для создания кошелька"""
+
+    balance: Decimal = Field(
+        ..., ge=0, decimal_places=2, description="Начальный баланс (должен быть >= 0)"
+    )
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "balance": 1000.00,
+            }
+        }
