@@ -10,7 +10,7 @@ from app.database import Base, get_db
 from app.main import app
 
 # Тестовая база
-TEST_DATABASE_URL = "postgresql+asyncpg://postgres:postgres@localhost:5432/test_db"
+TEST_DATABASE_URL = "postgresql+asyncpg://postgres:postgres@db:5432/postgres"
 engine = create_async_engine(TEST_DATABASE_URL)
 async_session_maker = async_sessionmaker(
     engine, class_=AsyncSession, expire_on_commit=False

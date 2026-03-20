@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import declarative_base
 
 DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/wallet_db"
+    "DATABASE_URL", "postgresql+asyncpg://postgres:postgres@db:5432/wallet_db"
 )
 
 # Создание асинхронного двигателя
