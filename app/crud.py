@@ -68,5 +68,4 @@ async def create_wallet(db: AsyncSession, balance: Decimal = 0.00) -> Wallet:
         await db.refresh(wallet)
         return wallet
     except Exception as e:
-        await db.rollback()
         raise HTTPException(status_code=500, detail=str(e))

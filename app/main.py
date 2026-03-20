@@ -1,3 +1,5 @@
+"""Главное приложение FastAPI"""
+
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -44,14 +46,11 @@ async def get_wallet_by_id(
 ) -> WalletResponse:
     """Получить информацию о кошельке"""
 
-    try:
-        wallet = await get_wallet(db, wallet_uuid)
-        return WalletResponse.model_validate(wallet)
-    except Exception as e:
-        raise HTTPException(
-            status_code=400,
-            detail=str(e),
-        )
+    wallet = await get_wallet(db, wallet_uuid)
+    if not wallet:
+        raise HTTPException(status_code=404, detail="Wallet not found")
+
+    return WalletResponse.model_validate(wallet)
 
 
 @app.post(
@@ -82,35 +81,29 @@ async def apply_operation(
     operation: WalletOperationRequest,
     db: AsyncSession = Depends(get_db),
 ) -> WalletOperationResponse:
-    """Изменить баланс кошелька"""
+    """Выполнить операцию над кошельком"""
 
-    try:
-        wallet = await update_balance(
-            db=db,
-            wallet_id=wallet_uuid,
-            operation_type=operation.operation_type,
-            amount=operation.amount,
-        )
-        return WalletOperationResponse(
-            wallet_id=wallet.id,
-            operation_type=operation.operation_type,
-            amount=operation.amount,
-            balance=wallet.balance,
-        )
-    except Exception as e:
-        raise HTTPException(
-            status_code=301,  # 404 и 400
-            detail=str(e),
-        )
+    wallet = await update_balance(
+        db=db,
+        wallet_id=wallet_uuid,
+        operation_type=operation.operation_type,
+        amount=operation.amount,
+    )
+    return WalletOperationResponse(
+        wallet_id=wallet.id,
+        operation_type=operation.operation_type,
+        amount=operation.amount,
+        balance=wallet.balance,
+    )
 
 
 @app.post(
     "/api/v1/wallets",
     response_model=WalletResponse,
-    status_code=200,
+    status_code=201,
     summary="Создать новый кошелек",
     responses={
-        200: {
+        201: {
             "description": "Информация о кошельке",
             "content": {
                 "application/json": {
@@ -131,14 +124,8 @@ async def create_new_wallet(
 ) -> WalletResponse:
     """Создать новый кошелек"""
 
-    try:
-        wallet = await create_wallet(
-            db=db,
-            balance=request.balance,
-        )
-        return WalletResponse.model_validate(wallet)
-    except Exception as e:
-        raise HTTPException(
-            status_code=400,
-            detail=str(e),
-        )
+    wallet = await create_wallet(
+        db=db,
+        balance=request.balance,
+    )
+    return WalletResponse.model_validate(wallet)

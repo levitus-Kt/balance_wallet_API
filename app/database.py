@@ -2,15 +2,16 @@
 
 import os
 
+from sqlalchemy import NullPool
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import declarative_base
 
 DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql+asyncpg://postgres:postgres@127.0.0.1:5432/wallet_db"
+    "DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/wallet_db"
 )
 
 # Создание асинхронного двигателя
-engine = create_async_engine(DATABASE_URL)
+engine = create_async_engine(DATABASE_URL, poolclass=NullPool)
 
 # Фабрика сессий
 async_session_maker = async_sessionmaker(
