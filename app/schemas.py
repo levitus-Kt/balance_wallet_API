@@ -1,11 +1,11 @@
 """Схемы валидации данных для операций с кошельком"""
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from enum import Enum
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_serializer
 
 
 class OperationType(str, Enum):
@@ -48,6 +48,14 @@ class WalletResponse(BaseModel):
                 "created_at": "2026-03-17T10:00:00",
             }
         }
+
+    @field_serializer("created_at")
+    def serialize_dt(self, dt: datetime) -> str:
+        """Вывод времени в текущем часовом поясе"""
+
+        dt_utc = dt.replace(tzinfo=timezone.utc)
+        local_tz = timezone(timedelta(hours=3))
+        return dt_utc.astimezone(local_tz).replace(tzinfo=None).isoformat()
 
 
 class WalletOperationResponse(BaseModel):

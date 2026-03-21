@@ -115,7 +115,7 @@ async def apply_operation(
                 }
             },
         },
-        400: {"description": "Некорректная операция"},
+        500: {"description": "Ошибка сервера"},
     },
 )
 async def create_new_wallet(
